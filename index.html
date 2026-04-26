@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Setoran Hafalan Pro - Dashboard Dosen</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* MEMASTIKAN TEKS BISA DI-COPY DAN INPUT BISA DI-PASTE */
+        * {
+            -webkit-user-select: text !important;
+            user-select: text !important;
+        }
+
+        /* EFEK BACKGROUND GAMBAR GEDUNG TRANSPARAN PADA BODY */
+        body { 
+            font-family: 'Inter', sans-serif; 
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(rgba(248, 250, 252, 0.75), rgba(248, 250, 252, 0.95)), 
+                        url('https://images.unsplash.com/photo-1562774053-701939374585?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') !important;
+            background-size: cover !important;
+            background-position: center !important;
+            background-attachment: fixed !important;
+            background-repeat: no-repeat !important;
+        }
+
+        input { pointer-events: auto !important; }
+        
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .glass-panel {
+            background-color: rgba(255, 255, 255, 0.8) !important;
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        /* CLASS UNTUK LATAR BELAKANG MOTIF HIJAU */
+        .bg-pattern {
+            background-color: #15803d; 
+            background-image: url('backround uin ijau.jpg.png'); 
+            background-repeat: repeat; 
+            background-size: 250px; 
+        }
+
+        /* Animasi Transisi Tab */
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-slate-900">
+    <div id="app" class="min-h-screen flex flex-col md:flex-row relative z-0">
+        
+        <aside v-if="token" class="w-full md:w-72 bg-green-950/95 backdrop-blur-xl text-white flex flex-col shadow-2xl z-20 border-r border-white/10">
+            <div class="p-8 border-b border-green-900/50 relative">
+                <div class="flex items-center gap-4">
+                    <svg class="w-12 h-12 text-white shrink-0 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <rect x="4.5" y="4.5" width="15" height="15" rx="1" />
+                        <rect x="4.5" y="4.5" width="15" height="15" rx="1" transform="rotate(45 12 12)" />
+                        <circle cx="12" cy="12" r="2.5" />
+                    </svg>
+                    <div class="flex flex-col justify-center">
+                        <h1 class="text-3xl font-black tracking-tight text-white leading-none mb-1">HafalanPro</h1>
+                        <p class="text-[10px] text-white uppercase tracking-[0.2em] font-serif">UIN Suska Riau</p>
+                    </div>
+                </div>
+                <p class="text-[10px] text-green-400 uppercase tracking-[0.1em] font-bold mt-6">Portal Dosen Pembimbing Akademik</p>
+            </div>
+
+            <nav class="flex-1 p-6 space-y-3">
+                <button @click="activeTab = 'dashboard'" :class="activeTab === 'dashboard' ? 'bg-green-800 shadow-inner shadow-white/10' : 'text-green-100 hover:bg-green-800/50'" class="w-full flex items-center gap-3 p-3 rounded-xl transition-all cursor-pointer">
+                    <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                    <span class="font-medium">Dashboard</span>
+                </button>
+                
+                <button @click="activeTab = 'riwayat'" :class="activeTab === 'riwayat' ? 'bg-green-800 shadow-inner shadow-white/10' : 'text-green-100 hover:bg-green-800/50'" class="w-full flex items-center gap-3 p-3 rounded-xl transition-all cursor-pointer">
+                    <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span class="font-medium">Riwayat Login</span>
+                </button>
+            </nav>
+
+            <div class="p-6 border-t border-green-900/50">
+                <button @click="logout" class="w-full flex items-center justify-center gap-2 p-3 rounded-xl bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white transition-all font-semibold cursor-pointer">
+                    <span>Log Keluar</span>
+                </button>
+            </div>
+        </aside>
+
+        <main class="flex-1 flex flex-col overflow-hidden relative z-10">
+            
+            <header class="h-24 flex items-center justify-between px-8 relative z-20 transition-all duration-300" :class="token ? 'glass-panel border-b border-white/40 shadow-sm' : ''">
+                <div v-if="token">
+                    <h2 class="text-slate-500 text-sm font-medium">Selamat datang,</h2>
+                    <p class="text-slate-900 font-bold cursor-text" v-if="dosenInfo">{{ dosenInfo.nama }}</p>
+                </div>
+                <div v-else class="flex items-center gap-3.5">
+                    <img src="logo1.jpg.png" alt="Logo UIN Suska" class="w-12 h-12 object-contain drop-shadow-sm pointer-events-none">
+                    <div class="flex flex-col justify-center">
+                        <h2 class="text-green-800 font-black text-xl tracking-tight cursor-text drop-shadow-sm leading-tight">Selamat datang di HafalanPro!</h2>
+                        <p class="text-[10px] font-bold text-green-700/80 uppercase tracking-widest cursor-text">Integrated Academic Information System</p>
+                    </div>
+                </div>
+
+                <div v-if="token && dosenInfo && activeTab === 'dashboard'" class="hidden md:block relative">
+                    <input v-model="searchQuery" type="text" placeholder="Cari Nama atau NIM..." class="w-64 pl-10 pr-4 py-2.5 bg-white/60 border border-green-200/50 rounded-full text-sm font-medium focus:outline-none focus:ring-2 focus:ring-green-500 focus:bg-white shadow-sm transition-all text-slate-800 backdrop-blur-sm">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </div>
+            </header>
+
+            <div class="flex-1 overflow-y-auto p-8 custom-scrollbar relative z-10">
+                
+                <div v-if="token && dosenInfo && activeTab === 'dashboard'" class="md:hidden mb-6 relative">
+                    <input v-model="searchQuery" type="text" placeholder="Cari Nama atau NIM..." class="w-full pl-10 pr-4 py-3 bg-white/80 border border-green-200/50 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-green-500 shadow-sm transition-all text-slate-800 backdrop-blur-sm">
+                    <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-3 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </div>
+
+                <div v-if="!token" class="max-w-md mx-auto mt-6 animate-fade-in relative z-20">
+                    <div class="bg-pattern p-10 rounded-[2rem] shadow-2xl shadow-green-900/30 border border-green-700/50">
+                        <div class="text-center mb-10">
+                            <div class="flex justify-center mb-4">
+                                <svg class="w-16 h-16 text-white shrink-0 pointer-events-none drop-shadow-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <rect x="4.5" y="4.5" width="15" height="15" rx="1" />
+                                    <rect x="4.5" y="4.5" width="15" height="15" rx="1" transform="rotate(45 12 12)" />
+                                    <circle cx="12" cy="12" r="2.5" />
+                                </svg>
+                            </div>
+                            <h3 class="text-2xl font-black text-white cursor-text drop-shadow-md">Silahkan Login Disini</h3>
+                            <p class="text-green-50 text-sm mt-2 cursor-text opacity-90">Sistem Validasi Hafalan UIN Suska</p>
+                        </div>
+                        
+                        <form @submit.prevent="login" class="space-y-5">
+                            <div>
+                                <label class="block text-xs font-bold text-green-50 uppercase tracking-wider mb-2 cursor-text drop-shadow-sm">Username</label>
+                                <input v-model="loginForm.username" type="text" class="w-full bg-white/95 border border-transparent p-4 rounded-2xl focus:ring-2 focus:ring-green-400 outline-none text-slate-900 shadow-inner" placeholder="Masukkan NIP" required>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-green-50 uppercase tracking-wider mb-2 cursor-text drop-shadow-sm">Password</label>
+                                <input v-model="loginForm.password" type="password" class="w-full bg-white/95 border border-transparent p-4 rounded-2xl focus:ring-2 focus:ring-green-400 outline-none text-slate-900 shadow-inner" placeholder="••••••••" required>
+                            </div>
+
+                            <div class="border border-green-500/50 bg-green-900/30 backdrop-blur-sm p-4 rounded-2xl flex items-center justify-between gap-4 mt-2">
+                                <div>
+                                    <span class="block text-xs text-green-100 font-semibold mb-1 cursor-text">Berapakah Jumlah</span>
+                                    <span class="block text-xl font-black text-white tracking-wider cursor-text drop-shadow-md">{{ captchaNum1 }} + {{ captchaNum2 }}</span>
+                                </div>
+                                <input v-model="loginForm.captcha" type="number" class="w-full max-w-[140px] bg-white/95 border border-transparent p-3 rounded-xl focus:ring-2 focus:ring-green-400 outline-none text-slate-900 shadow-inner text-center font-bold" placeholder="Jawaban" required>
+                            </div>
+
+                            <button type="submit" class="w-full bg-green-700 border border-green-500/50 hover:bg-green-800 text-white font-bold py-4 rounded-2xl shadow-lg transition-all transform active:scale-95 cursor-pointer mt-2" :disabled="isLoading">
+                                {{ isLoading ? 'Menghubungi Server...' : 'Masuk Dashboard' }}
+                            </button>
+                            <p v-if="errorMessage" class="bg-red-500/90 text-white p-2 rounded-lg text-center text-xs font-semibold">{{ errorMessage }}</p>
+
+                            <div class="mt-4 text-center">
+                                <a href="#" @click.prevent="forgotPassword" class="text-green-100 hover:text-white text-xs font-semibold underline transition-colors cursor-pointer inline-block">Lupa Password?</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div v-else class="max-w-6xl mx-auto">
+                    
+                    <div v-if="activeTab === 'dashboard' && dosenInfo" class="animate-fade-in">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10 relative z-10">
+                            <div class="glass-panel p-6 rounded-3xl shadow-md border border-white">
+                                <p class="text-slate-500 text-xs font-bold uppercase tracking-widest cursor-text">Total Pelajar PA</p>
+                                <h4 class="text-3xl font-black text-slate-800 mt-1 cursor-text">{{ dosenInfo.info_mahasiswa_pa.daftar_mahasiswa.length }}</h4>
+                            </div>
+                            <div class="bg-green-600/95 backdrop-blur-md p-6 rounded-3xl shadow-lg shadow-green-300 border border-green-400/30">
+                                <p class="text-green-200 text-xs font-bold uppercase tracking-widest cursor-text">Status Sistem</p>
+                                <h4 class="text-2xl font-black text-white mt-1 cursor-text">Sesi Aktif</h4>
+                            </div>
+                            <div class="glass-panel p-6 rounded-3xl shadow-md border border-white">
+                                <p class="text-slate-500 text-xs font-bold uppercase tracking-widest cursor-text">NIP Dosen</p>
+                                <h4 class="text-xl font-black text-slate-800 mt-1 cursor-text">{{ dosenInfo.nip }}</h4>
+                            </div>
+                        </div>
+
+                        <div class="bg-pattern rounded-3xl shadow-lg border border-green-700/50 overflow-hidden relative z-10">
+                            <div class="p-8 border-b border-green-700/30 flex justify-between items-center bg-black/10 backdrop-blur-sm">
+                                <h3 class="text-lg font-black text-white drop-shadow-md cursor-text">Senarai Mahasiswa Bimbingan</h3>
+                                <div v-if="searchQuery" class="text-xs font-bold text-green-900 bg-green-200 px-3 py-1.5 rounded-lg shadow-sm">
+                                    Menemukan {{ filteredMahasiswa.length }} hasil
+                                </div>
+                            </div>
+                            
+                            <div class="bg-white/95 backdrop-blur-md overflow-x-auto">
+                                <div v-if="filteredMahasiswa.length === 0" class="p-10 text-center">
+                                    <svg class="w-12 h-12 text-slate-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    <p class="text-slate-500 font-bold">Mahasiswa tidak ditemukan.</p>
+                                    <p class="text-slate-400 text-sm mt-1 cursor-pointer hover:text-green-500" @click="searchQuery = ''">Hapus pencarian</p>
+                                </div>
+
+                                <table v-else class="w-full text-left">
+                                    <thead class="bg-slate-100/50 text-slate-500 text-[10px] font-black uppercase tracking-[0.15em]">
+                                        <tr>
+                                            <th class="px-8 py-5 cursor-text">Nama & NIM</th>
+                                            <th class="px-8 py-5 cursor-text">Progress</th>
+                                            <th class="px-8 py-5 text-right cursor-text">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100/80">
+                                        <tr v-for="mhs in filteredMahasiswa" :key="mhs.nim" class="hover:bg-green-50/50 transition-all group">
+                                            <td class="px-8 py-6">
+                                                <div class="flex items-center gap-4">
+                                                    <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center font-bold text-green-600 shadow-sm border border-slate-100 group-hover:bg-green-100 transition-colors">
+                                                        {{ mhs.nama.charAt(0) }}
+                                                    </div>
+                                                    <div>
+                                                        <div class="font-bold text-slate-800 cursor-text">{{ mhs.nama }}</div>
+                                                        <div class="text-xs text-slate-500 font-medium cursor-text">{{ mhs.nim }} • Angkatan {{ mhs.angkatan }}</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="px-8 py-6">
+                                                <div class="flex items-center gap-4">
+                                                    <div class="flex-1 bg-slate-200/80 h-2 rounded-full overflow-hidden shadow-inner">
+                                                        <div class="bg-amber-500 h-full transition-all duration-1000" :style="{ width: mhs.info_setoran.persentase_progres_setor + '%' }"></div>
+                                                    </div>
+                                                    <span class="text-xs font-bold text-amber-600 cursor-text">{{ mhs.info_setoran.persentase_progres_setor }}%</span>
+                                                </div>
+                                            </td>
+                                            <td class="px-8 py-6 text-right">
+                                                <button @click="lihatDetailSetoran(mhs.nim)" class="bg-white hover:bg-green-600 text-slate-700 hover:text-white px-5 py-2 rounded-xl text-xs font-bold transition-all shadow-sm border border-slate-200 hover:border-transparent cursor-pointer">
+                                                    Buka Rekod
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div v-else-if="activeTab === 'riwayat' && dosenInfo" class="animate-fade-in">
+                        <div class="glass-panel p-8 rounded-3xl shadow-lg border border-white">
+                            <div class="flex items-center gap-3 mb-8">
+                                <div class="bg-green-100 p-3 rounded-full text-green-600 shadow-inner">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                </div>
+                                <div>
+                                    <h3 class="text-2xl font-black text-slate-800 cursor-text">Riwayat Aktivitas Login</h3>
+                                    <p class="text-sm text-slate-500 cursor-text">Catatan akses Anda ke dalam sistem portal.</p>
+                                </div>
+                            </div>
+
+                            <div class="space-y-4">
+                                <div v-for="(log, idx) in loginHistory" :key="idx" class="bg-white/80 p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between hover:bg-white transition-colors group">
+                                    <div class="flex items-center gap-5">
+                                        <div class="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center text-slate-400 group-hover:bg-green-50 group-hover:text-green-500 transition-colors">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                                        </div>
+                                        <div>
+                                            <p class="font-bold text-slate-800 text-lg cursor-text">{{ log.email }}</p>
+                                            <p class="text-sm text-slate-500 font-medium cursor-text">{{ log.waktu }}</p>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <span class="bg-emerald-500/10 text-emerald-600 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider border border-emerald-200 cursor-text">
+                                            {{ log.status }}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div v-if="loginHistory.length === 0" class="text-center py-12">
+                                    <svg class="w-16 h-16 text-slate-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    <p class="text-slate-500 font-bold text-lg cursor-text">Belum ada riwayat login tercatat di perangkat ini.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+
+        <div v-if="isModalOpen" class="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[100] flex justify-center items-center p-6">
+            <div class="glass-panel rounded-[2.5rem] shadow-2xl w-full max-w-5xl max-h-[85vh] flex flex-col overflow-hidden border border-white/50">
+                
+                <div v-if="isLoadingDetail" class="flex-1 flex flex-col items-center justify-center p-20 bg-white/50">
+                    <div class="animate-spin rounded-full h-12 w-12 border-b-4 border-green-600 mb-4"></div>
+                    <p class="text-green-900 font-bold text-lg">Mengambil rekod hafalan...</p>
+                </div>
+
+                <template v-else-if="selectedStudent">
+                    <div class="p-8 bg-green-950/95 text-white flex justify-between items-center relative z-20 shadow-md">
+                        <div>
+                            <p class="text-green-400 text-[10px] font-black uppercase tracking-widest mb-1 cursor-text">Rekod Hafalan Mahasiswa</p>
+                            <h3 class="text-2xl font-black cursor-text">{{ selectedStudent.info?.nama || 'Nama Tidak Tersedia' }}</h3>
+                            <div class="flex gap-4 mt-2">
+                                <span class="text-xs bg-white/10 px-3 py-1 rounded-full border border-white/5 cursor-text">NIM: {{ selectedStudent.info?.nim || '-' }}</span>
+                                <span class="text-xs bg-amber-500/20 text-amber-400 px-3 py-1 rounded-full border border-amber-500/20 font-bold cursor-text">Sudah Setor: {{ selectedStudent.setoran?.info_dasar?.total_sudah_setor || 0 }}</span>
+                            </div>
+                        </div>
+                        <button @click="closeModal" class="w-12 h-12 rounded-full hover:bg-white/10 flex items-center justify-center transition-all cursor-pointer">
+                            <svg class="w-6 h-6 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        </button>
+                    </div>
+                    
+                    <div class="p-8 overflow-y-auto custom-scrollbar flex-1 relative z-10 bg-slate-50/70">
+                        <div v-if="!selectedStudent.setoran?.detail?.length" class="text-center py-10">
+                            <p class="text-slate-500 font-bold">Mahasiswa ini belum mempunyai rekod hafalan atau daftar surah.</p>
+                        </div>
+                        <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <div v-for="surah in selectedStudent.setoran.detail" :key="surah.id" 
+                                 class="bg-white/90 backdrop-blur-sm p-6 rounded-3xl border border-white shadow-sm flex flex-col justify-between hover:shadow-md transition-all group">
+                                <div>
+                                    <div class="flex justify-between items-start mb-4">
+                                        <span class="text-[10px] bg-slate-100 text-slate-600 px-2.5 py-1 rounded-lg font-black uppercase tracking-wider cursor-text">{{ surah.label }}</span>
+                                        <span v-if="surah.sudah_setor" class="text-green-600 text-[10px] font-black italic flex items-center gap-1 uppercase cursor-text">
+                                            <svg class="w-4 h-4 pointer-events-none" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                                            Disahkan
+                                        </span>
+                                    </div>
+                                    <h4 class="text-lg font-black text-slate-800 cursor-text">{{ surah.nama }}</h4>
+                                    <p class="text-right font-serif text-slate-400 text-2xl mt-1 cursor-text">{{ surah.nama_arab }}</p>
+                                </div>
+                                
+                                <div class="mt-6 pt-6 border-t border-slate-100">
+                                    <button v-if="!surah.sudah_setor" @click="validasiSurah(selectedStudent.info.nim, surah)" 
+                                            class="w-full bg-green-50 text-green-700 hover:bg-green-600 hover:text-white py-3 rounded-2xl text-xs font-black transition-all transform active:scale-95 cursor-pointer">
+                                        Sahkan Hafalan
+                                    </button>
+                                    <button v-else @click="batalValidasiSurah(selectedStudent.info.nim, surah)" 
+                                            class="w-full bg-red-50 text-red-500 hover:bg-red-500 hover:text-white py-3 rounded-2xl text-xs font-black transition-all transform active:scale-95 cursor-pointer">
+                                        Batal Sahkan
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const { createApp, ref, reactive, computed, onMounted } = Vue;
+
+        createApp({
+            setup() {
+                const API_URL = 'https://api.tif.uin-suska.ac.id/setoran-dev/v1';
+                const AUTH_URL = 'https://id.tif.uin-suska.ac.id/realms/dev/protocol/openid-connect';
+                
+                const token = ref(localStorage.getItem('user_token') || '');
+                const isLoading = ref(false);
+                const errorMessage = ref('');
+                const dosenInfo = ref(null);
+                
+                const isModalOpen = ref(false);
+                const isLoadingDetail = ref(false);
+                const selectedStudent = ref(null);
+
+                // VARIABEL TAB DAN RIWAYAT
+                const activeTab = ref('dashboard');
+                const loginHistory = ref(JSON.parse(localStorage.getItem('riwayat_login')) || []);
+                let isNewLogin = false; // Penanda untuk mencegah log ganda saat refresh halaman
+
+                const loginForm = reactive({ username: '', password: '', captcha: '' });
+                const searchQuery = ref('');
+
+                // VARIABEL CAPTCHA
+                const captchaNum1 = ref(0);
+                const captchaNum2 = ref(0);
+
+                const generateCaptcha = () => {
+                    captchaNum1.value = Math.floor(Math.random() * 10) + 1;
+                    captchaNum2.value = Math.floor(Math.random() * 10) + 1;
+                    loginForm.captcha = '';
+                };
+
+                const filteredMahasiswa = computed(() => {
+                    if (!dosenInfo.value || !dosenInfo.value.info_mahasiswa_pa) return [];
+                    
+                    const query = searchQuery.value.toLowerCase().trim();
+                    if (!query) return dosenInfo.value.info_mahasiswa_pa.daftar_mahasiswa;
+
+                    return dosenInfo.value.info_mahasiswa_pa.daftar_mahasiswa.filter(mhs => 
+                        mhs.nama.toLowerCase().includes(query) || 
+                        mhs.nim.toLowerCase().includes(query)
+                    );
+                });
+
+                // FUNGSI MENCATAT RIWAYAT
+                const catatRiwayatLogin = (email) => {
+                    const now = new Date();
+                    const opsiTanggal = { day: 'numeric', month: 'long', year: 'numeric' };
+                    const opsiWaktu = { hour: '2-digit', minute: '2-digit', timeZoneName: 'short' };
+                    const formatWaktu = `${now.toLocaleDateString('id-ID', opsiTanggal)}, Pukul ${now.toLocaleTimeString('id-ID', opsiWaktu)}`;
+
+                    loginHistory.value.unshift({
+                        email: email,
+                        waktu: formatWaktu,
+                        status: 'Berhasil'
+                    });
+
+                    // Maksimal menyimpan 20 data riwayat terakhir di browser
+                    if(loginHistory.value.length > 20) {
+                        loginHistory.value.pop();
+                    }
+
+                    localStorage.setItem('riwayat_login', JSON.stringify(loginHistory.value));
+                };
+
+                const login = async () => {
+                    errorMessage.value = '';
+
+                    const correctAnswer = captchaNum1.value + captchaNum2.value;
+                    if (parseInt(loginForm.captcha) !== correctAnswer) {
+                        errorMessage.value = 'Jawaban penjumlahan salah! Silakan coba lagi.';
+                        generateCaptcha(); 
+                        return;
+                    }
+
+                    isLoading.value = true;
+                    
+                    const params = new URLSearchParams({
+                        client_id: 'setoran-mobile-dev',
+                        client_secret: 'aqJp3xnXKudgC7RMOshEQP7ZoVKWzoSl',
+                        grant_type: 'password',
+                        username: loginForm.username,
+                        password: loginForm.password,
+                        scope: 'openid profile email'
+                    });
+
+                    try {
+                        const response = await fetch(`${AUTH_URL}/token`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                            body: params
+                        });
+                        const data = await response.json();
+                        if (response.ok) {
+                            token.value = data.access_token;
+                            localStorage.setItem('user_token', data.access_token);
+                            isNewLogin = true; // Tandai bahwa ini adalah login baru
+                            fetchData();
+                        } else {
+                            errorMessage.value = 'Ralat log masuk. Sila periksa Username dan Password anda.';
+                            generateCaptcha(); 
+                        }
+                    } catch (e) {
+                        errorMessage.value = 'Ralat rangkaian. Pastikan anda mempunyai internet.';
+                        generateCaptcha();
+                    } finally { isLoading.value = false; }
+                };
+
+                const fetchData = async () => {
+                    try {
+                        const res = await fetch(`${API_URL}/dosen/pa-saya`, {
+                            headers: { 'Authorization': `Bearer ${token.value}` }
+                        });
+                        const data = await res.json();
+                        
+                        if (data.response) {
+                            dosenInfo.value = data.data;
+                            
+                            // Catat riwayat hanya jika ini login baru (bukan refresh)
+                            if (isNewLogin && dosenInfo.value.email) {
+                                catatRiwayatLogin(dosenInfo.value.email);
+                                isNewLogin = false; // Reset tanda
+                            }
+                        }
+                    } catch (e) { console.error(e); }
+                };
+
+                const lihatDetailSetoran = async (nim) => {
+                    isModalOpen.value = true; 
+                    isLoadingDetail.value = true; 
+                    selectedStudent.value = null; 
+
+                    try {
+                        const res = await fetch(`${API_URL}/mahasiswa/setoran/${nim}`, {
+                            headers: { 'Authorization': `Bearer ${token.value}` }
+                        });
+                        const data = await res.json();
+                        
+                        if (data.response) { 
+                            selectedStudent.value = data.data; 
+                        } else {
+                            alert(data.message || "Gagal memuat rekod.");
+                            isModalOpen.value = false;
+                        }
+                    } catch (e) { 
+                        console.error(e); 
+                        alert("Berlaku ralat sistem.");
+                        isModalOpen.value = false;
+                    } finally {
+                        isLoadingDetail.value = false; 
+                    }
+                };
+
+                const closeModal = () => {
+                    isModalOpen.value = false;
+                };
+
+                const validasiSurah = async (nim, surah) => {
+                    if(!confirm(`Sahkan hafalan surah ${surah.nama}?`)) return;
+                    const payload = { data_setoran: [{ nama_komponen_setoran: surah.nama, id_komponen_setoran: surah.id }] };
+                    try {
+                        const res = await fetch(`${API_URL}/mahasiswa/setoran/${nim}`, {
+                            method: 'POST',
+                            headers: { 'Authorization': `Bearer ${token.value}`, 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        const data = await res.json();
+                        if (data.response) { alert(data.message); lihatDetailSetoran(nim); fetchData(); }
+                    } catch (e) { console.error(e); }
+                };
+
+                const batalValidasiSurah = async (nim, surah) => {
+                    if(!confirm(`Batalkan pengesahan surah ${surah.nama}?`)) return;
+                    const idRiwayat = surah.info_setoran ? surah.info_setoran.id : ''; 
+                    const payload = { data_setoran: [{ id: idRiwayat, id_komponen_setoran: surah.id, nama_komponen_setoran: surah.nama }] };
+                    try {
+                        const res = await fetch(`${API_URL}/mahasiswa/setoran/${nim}`, {
+                            method: 'DELETE',
+                            headers: { 'Authorization': `Bearer ${token.value}`, 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        const data = await res.json();
+                        if (data.response) { alert(data.message); lihatDetailSetoran(nim); fetchData(); }
+                    } catch (e) { console.error(e); }
+                };
+
+                // FUNGSI LOGOUT DENGAN KONFIRMASI
+                const logout = () => {
+                    if (window.confirm("Apakah Anda yakin ingin log out dari HafalanPro?")) {
+                        token.value = '';
+                        dosenInfo.value = null;
+                        activeTab.value = 'dashboard';
+                        localStorage.removeItem('user_token');
+                        generateCaptcha(); // Buat soal baru saat kembali ke lock screen
+                    }
+                };
+
+                // FUNGSI LUPA PASSWORD
+                const forgotPassword = () => {
+                    alert("Untuk mereset password, silakan hubungi Administrator Sistem atau PTIPD UIN Suska Riau.");
+                };
+
+                onMounted(() => { 
+                    generateCaptcha();
+                    if (token.value) fetchData(); 
+                });
+
+                return { 
+                    token, loginForm, dosenInfo, selectedStudent, 
+                    isLoading, errorMessage, isModalOpen, isLoadingDetail,
+                    searchQuery, filteredMahasiswa, 
+                    captchaNum1, captchaNum2, activeTab, loginHistory,
+                    login, logout, lihatDetailSetoran, closeModal, validasiSurah, batalValidasiSurah, forgotPassword 
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
